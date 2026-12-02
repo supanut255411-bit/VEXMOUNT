@@ -7,7 +7,7 @@ on:
   pull_request:
   workflow_dispatch:
 
-# "contents: write" is only used to attach the jar to a GitHub Release when you push a tag like v1.0.0.
+# "contents: write" is only used to attach the jar to a GitHub Release when you push a tag like v0.1.0.
 permissions:
   contents: write
 
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       # The Gradle project (the folder with settings.gradle) does not have to be the repo root:
-      # if you uploaded the "vexpath" folder as a whole, it is found one level down.
+      # VexMount-phase1/VexMount is found automatically.
       - name: Find the Gradle project
         id: project
         run: |
@@ -67,19 +67,19 @@ jobs:
           ls -l dist
           test -n "$(ls dist/*.jar 2>/dev/null)" || { echo "No mod jar was produced"; exit 1; }
 
+      # VexMount has no mixins, so there is no mixins json to look for.
       - name: Check the jar contents
         working-directory: ${{ steps.project.outputs.dir }}
         run: |
           for f in dist/*.jar; do
             unzip -l "$f" | grep -q "fabric.mod.json" || { echo "$f has no fabric.mod.json"; exit 1; }
-            unzip -l "$f" | grep -q "vexpath.mixins.json" || { echo "$f has no mixins json"; exit 1; }
-            unzip -l "$f" | grep -q "vexpath/mc/VexPathMod.class" || { echo "$f has no mod classes"; exit 1; }
+            unzip -l "$f" | grep -q "dev/vexmount/VexMountInitializer.class" || { echo "$f has no mod classes"; exit 1; }
           done
 
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
         with:
-          name: Vexmount-jar
+          name: vexmount-jar
           path: ${{ steps.project.outputs.dir }}/dist/*.jar
           if-no-files-found: error
 
