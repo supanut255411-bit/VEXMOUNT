@@ -83,7 +83,7 @@ public final class PassengerManager {
             return failure(name + " is more than " + (int) MAX_ASSIGN_DISTANCE + " blocks from mount " + m.id() + ".");
         }
 
-        boolean started = bot.startRiding(mount, false);
+        boolean started = bot.startRiding(mount);
         if (!started || bot.getVehicle() != mount) {
             return failure("Minecraft refused to seat " + name + " on mount " + m.id()
                     + " (it may need a saddle/harness, be a baby, or have no free native seat).");
@@ -169,7 +169,7 @@ public final class PassengerManager {
 
         List<String> failed = new ArrayList<>();
         for (ServerPlayerEntity b : moving) {
-            if (!b.startRiding(mount, false) || b.getVehicle() != mount) failed.add(b.getNameForScoreboard());
+            if (!b.startRiding(mount) || b.getVehicle() != mount) failed.add(b.getNameForScoreboard());
         }
         finish(server, m, mount);
         m.setLastPilot(m.pilot()); // an explicit reseat is not a "succession"
